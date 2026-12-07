@@ -393,6 +393,14 @@ fun SettingsScreen(
                     platform = SettingsPlatform.ANDROID,
                     privacyDiagnosticActions = listOf(
                         SettingsHostAction(
+                            id = "musicplexAccount",
+                            title = "MusicPlex account",
+                            description = "Create an account or sign in to your separate cloud profile",
+                            onClick = {
+                                context.findActivity()?.let { com.metrolist.android.account.MusicPlexAccount.show(it) }
+                            },
+                        ),
+                        SettingsHostAction(
                             id = "musicplexAnalytics",
                             title = "Usage analytics",
                             description = "Allow or decline optional installation reporting",
