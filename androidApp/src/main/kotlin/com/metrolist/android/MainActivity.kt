@@ -361,6 +361,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        com.metrolist.android.analytics.InstallAnalytics.onForeground(this)
+    }
+
     override fun onDestroy() {
         endStartupTrace()
         super.onDestroy()
