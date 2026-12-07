@@ -53,6 +53,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 @Serializable
 data class GitHubRelease(
     @SerialName("tag_name") val tagName: String,
+    @SerialName("version_code") val versionCode: Int = 0,
     val name: String? = null,
     val body: String? = null,
     val draft: Boolean = false,
@@ -78,10 +79,10 @@ data class GitHubRelease(
                         BLOCKED_APK_MARKERS.none { marker -> asset.name.contains(marker, ignoreCase = true) }
                 }
             val preferredNames =
-                PREFERRED_APK_NAMES + listOf("metrolist-android-$version.apk", "metrolist-android-$version-universal.apk")
+                PREFERRED_APK_NAMES + listOf("musicplex-$version.apk")
             return preferredNames.firstNotNullOfOrNull { preferred ->
                 candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
-            }
+            } ?: candidates.singleOrNull()
         }
 }
 
@@ -130,8 +131,8 @@ enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
-    private const val RELEASES_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases/tags/$NIGHTLY_TAG"
+    private const val RELEASES_URL = "https://musicplex-admin-preview.vercel.app/api/releases"
+    private const val NIGHTLY_RELEASE_URL = "https://musicplex-admin-preview.vercel.app/api/nightly"
     private const val NOTIFICATION_ID = 1400
     private const val INSTALL_RESULT_NOTIFICATION_ID = 1401
     private const val INSTALL_PROMPT_NOTIFICATION_ID = 1402
@@ -300,7 +301,7 @@ object AppUpdateManager {
                             .url(RELEASES_URL)
                             .header("Accept", "application/vnd.github+json")
                             .header("X-GitHub-Api-Version", "2022-11-28")
-                            .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                            .header("User-Agent", "MusicPlex/${BuildConfig.VERSION_NAME}")
                             .build()
                     val allReleases =
                         client.newCall(request).execute().use { response ->
@@ -310,7 +311,7 @@ object AppUpdateManager {
                     val publicReleases =
                         allReleases
                             .filter { release -> !release.draft && ReleaseVersion.parse(release.tagName) != null }
-                            .sortedWith { left, right -> compareVersions(right.version, left.version) }
+                            .sortedByDescending { it.versionCode }
                     mutableReleases.value = publicReleases
                     if (!crashRecovery) Settings.shared.cachedUpdateReleasesJson = json.encodeToString(publicReleases)
                     val now = System.currentTimeMillis()
@@ -318,7 +319,7 @@ object AppUpdateManager {
                     val update =
                         publicReleases.firstOrNull { release ->
                             (crashRecovery || release.isPublishedStable) &&
-                                compareVersions(release.version, currentVersion) > 0
+                                release.versionCode > BuildConfig.VERSION_CODE
                         } ?: allReleases.firstOrNull(GitHubRelease::isNightly)?.takeIf { nightly ->
                             // A crash offers the nightly even on the stable channel, since it may already carry the fix.
                             (crashRecovery || followsNightlyUpdates(Settings.shared.updateChannel, currentVersion)) &&
@@ -368,7 +369,7 @@ object AppUpdateManager {
                 .url(NIGHTLY_RELEASE_URL)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
-                .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "MusicPlex/${BuildConfig.VERSION_NAME}")
                 .build()
         return client
             .newCall(request)
@@ -405,13 +406,13 @@ object AppUpdateManager {
                 check(asset.size in 1..MAX_APK_BYTES) { "Invalid update size" }
                 val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
                 updateDir.listFiles()?.forEach(File::delete)
-                val partial = File(updateDir, "Metrolist-${release.version}.apk.part")
-                val output = File(updateDir, "Metrolist-${release.version}.apk")
+                val partial = File(updateDir, "MusicPlex-${release.version}.apk.part")
+                val output = File(updateDir, "MusicPlex-${release.version}.apk")
                 val request =
                     Request
                         .Builder()
                         .url(asset.downloadUrl)
-                        .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                        .header("User-Agent", "MusicPlex/${BuildConfig.VERSION_NAME}")
                         .build()
                 var downloaded = 0L
                 val call = client.newCall(request).also { activeDownload = it }
@@ -444,7 +445,7 @@ object AppUpdateManager {
                         }
                     }
                 }
-                if (downloaded != asset.size || (!skipVerification && !verifyDigest(partial, asset.digest))) {
+                if (downloaded != asset.size || !verifyDigest(partial, asset.digest)) {
                     packageMismatch = true
                     partial.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
@@ -452,13 +453,13 @@ object AppUpdateManager {
                 }
                 check(partial.renameTo(output)) { "Could not finalize update" }
                 // Android's installer still rejects an update signed by a different key.
-                if (!skipVerification && !verifyApkIdentity(context, output)) {
+                if (!verifyApkIdentity(context, output)) {
                     output.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
                     return@runCatching
                 }
                 if (!crashRecovery) Settings.shared.pendingUpdateReleaseJson = json.encodeToString(release)
-                mutableState.value = AppUpdateState.Downloaded(release, output, verified = !skipVerification)
+                mutableState.value = AppUpdateState.Downloaded(release, output, verified = true)
             }.onFailure {
                 mutableState.value =
                     if (activeDownload?.isCanceled() == true) {
@@ -914,7 +915,7 @@ object AppUpdateManager {
                 if (it.isNightly) {
                     followsNightlyUpdates(Settings.shared.updateChannel, currentVersion) && isNewNightly(it, confirm = true)
                 } else {
-                    it.isPublishedStable && compareVersions(it.version, currentVersion) > 0
+                    it.isPublishedStable && it.versionCode > BuildConfig.VERSION_CODE
                 }
             }
 
@@ -1054,10 +1055,10 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-metrolist-v1"
+private const val CACHE_SOURCE = "musicplex-vercel-releases-v1"
 private val PREFERRED_APK_NAMES =
     listOf(
-        "Metrolist.apk",
+        "MusicPlex.apk",
         "Metrolist-Android-release.apk",
         "androidApp-release.apk",
         "nightly-Metrolist-Android-release.apk",
