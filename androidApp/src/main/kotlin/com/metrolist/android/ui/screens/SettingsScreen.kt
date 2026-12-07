@@ -391,6 +391,16 @@ fun SettingsScreen(
             host =
                 SharedSettingsHost(
                     platform = SettingsPlatform.ANDROID,
+                    privacyDiagnosticActions = listOf(
+                        SettingsHostAction(
+                            id = "musicplexAnalytics",
+                            title = "Usage analytics",
+                            description = "Allow or decline optional installation reporting",
+                            onClick = {
+                                context.findActivity()?.let { com.metrolist.android.analytics.InstallAnalytics.showConsent(it) }
+                            },
+                        ),
+                    ),
                     lyricsPreview = { modifier ->
                         val viewModel: PlayerViewModel = koinInject()
                         val castState = playerConnection?.castState?.collectAsState()?.value
