@@ -5,7 +5,6 @@
 
 package com.metrolist.android.ui.components
 
-import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -230,12 +229,7 @@ private fun AppIconPreview(
             )
         }
         // Adaptive foreground uses a 108dp canvas; launchers crop to the inner 72dp viewport.
-        val foregroundScale =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && icon == AppIcon.ORIGINAL) {
-                1.5f
-            } else {
-                1f
-            }
+        val foregroundScale = 1f
         Image(
             painter = painterResource(icon.previewRes),
             contentDescription = null,
