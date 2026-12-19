@@ -49,13 +49,13 @@ jobs:
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
         run: |
-          ./gradlew :androidApp:assembleRelease --build-cache --no-configuration-cache --no-daemon --max-workers=2 -x :androidApp:lintVitalRelease
+          ./gradlew :androidApp:assembleStandardRelease --build-cache --no-configuration-cache --no-daemon --max-workers=2 -x :androidApp:lintVitalStandardRelease
       - name: Collect and verify unsigned APK
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
-          find androidApp/build/outputs/apk/release -name '*.apk' -type f -exec cp {} dist/ \;
+          find androidApp/build/outputs/apk/standard/release -name '*.apk' -type f -exec cp {} dist/ \;
           shopt -s nullglob
           apks=(dist/*.apk)
           test "${#apks[@]}" -gt 0
