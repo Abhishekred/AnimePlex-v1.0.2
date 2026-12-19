@@ -25,10 +25,12 @@ import com.metrolist.shared.constants.AndroidAutoPinnedPlaylistPlaybackModeKey
 import com.metrolist.shared.constants.AndroidAutoPinnedPlaylistsJsonKey
 import com.metrolist.shared.constants.AndroidAutoSongPlaybackModeKey
 import com.metrolist.shared.constants.AndroidAutoTargetPlaylistKey
+import com.metrolist.shared.constants.AndroidAutoVoiceSearchNameConflictKey
 import com.metrolist.shared.constants.AndroidCustomFontFileKey
 import com.metrolist.shared.constants.AndroidCustomFontNameKey
 import com.metrolist.shared.constants.AndroidLastStorageAuditKey
 import com.metrolist.shared.constants.AndroidLastTrackedPlaylistSyncKey
+import com.metrolist.shared.constants.AndroidRefreshRateModeKey
 import com.metrolist.shared.constants.AndroidStorageAuditLocationKey
 import com.metrolist.shared.constants.AnimatedArtworkCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverCacheJsonKey
@@ -42,17 +44,18 @@ import com.metrolist.shared.constants.AppleMusicArtistVideoResolutionKey
 import com.metrolist.shared.constants.AppleMusicArtistVideosKey
 import com.metrolist.shared.constants.ArtistNameAliasesJsonKey
 import com.metrolist.shared.constants.AudioBoostDbKey
+import com.metrolist.shared.constants.AudioOffloadFailedBuildKey
 import com.metrolist.shared.constants.AudioTrackPlaybackParamsKey
 import com.metrolist.shared.constants.AutoBackupEnabledKey
 import com.metrolist.shared.constants.AutoBackupFrequencyKey
 import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
+import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
 import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
 import com.metrolist.shared.constants.BlockAiSlopArtistsKey
 import com.metrolist.shared.constants.BlockedArtistsUndoHintShownKey
 import com.metrolist.shared.constants.BlockedSongsUndoHintShownKey
 import com.metrolist.shared.constants.BlockedUsersUndoHintShownKey
-import com.metrolist.shared.constants.CacheWholeSongWhilePlayingKey
 import com.metrolist.shared.constants.CachedCollectionSortDirectionKey
 import com.metrolist.shared.constants.CachedCollectionSortKey
 import com.metrolist.shared.constants.CachedSongsCustomOrderKey
@@ -77,12 +80,15 @@ import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DeletedPlaylistIdsJsonKey
 import com.metrolist.shared.constants.DensityScaleKey
+import com.metrolist.shared.constants.DesktopLyricsPaneWidthKey
+import com.metrolist.shared.constants.DesktopQueuePaneWidthKey
 import com.metrolist.shared.constants.DesktopRenderBackendKey
 import com.metrolist.shared.constants.DesktopStoppedDownloadIdsJsonKey
 import com.metrolist.shared.constants.DesktopWindowPlacementKey
 import com.metrolist.shared.constants.DesktopWindowPositionKey
 import com.metrolist.shared.constants.DeviceConnectDefaultDeviceIdKey
 import com.metrolist.shared.constants.DeviceConnectExperimentalEnabledKey
+import com.metrolist.shared.constants.DeviceConnectServerPortKey
 import com.metrolist.shared.constants.DevtoolsBenchmarkClientsKey
 import com.metrolist.shared.constants.DevtoolsPlaybackClientKey
 import com.metrolist.shared.constants.DevtoolsUnlockedKey
@@ -157,6 +163,7 @@ import com.metrolist.shared.constants.LyricsShareImageStyleKey
 import com.metrolist.shared.constants.LyricsShowOriginalLyricsKey
 import com.metrolist.shared.constants.LyricsYoutubeCaptionsEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
+import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
@@ -168,6 +175,8 @@ import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.metrolist.shared.constants.PendingSongVotesJsonKey
 import com.metrolist.shared.constants.PersistentPlaybackPositionKey
+import com.metrolist.shared.constants.PinMiniplayerOnHyprlandKey
+import com.metrolist.shared.constants.PlayAlongsideOtherAppsKey
 import com.metrolist.shared.constants.PlayVideosInMiniPlayerKey
 import com.metrolist.shared.constants.PlaybackClientHealthJsonKey
 import com.metrolist.shared.constants.PlaybackClientStatsJsonKey
@@ -182,10 +191,17 @@ import com.metrolist.shared.constants.PlaylistEditLockKey
 import com.metrolist.shared.constants.PlaylistPickerSortDirectionKey
 import com.metrolist.shared.constants.PlaylistPickerSortKey
 import com.metrolist.shared.constants.PlaylistSongSortingsKey
+import com.metrolist.shared.constants.PodcastSeekOnSkipKey
 import com.metrolist.shared.constants.PreferWordSyncedLyricsKey
 import com.metrolist.shared.constants.PromptContinuePlaybackKey
 import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
 import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
+import com.metrolist.shared.constants.RemoteApiAllowNetworkKey
+import com.metrolist.shared.constants.RemoteApiClientsKey
+import com.metrolist.shared.constants.RemoteApiEnabledKey
+import com.metrolist.shared.constants.RemoteApiMcpEnabledKey
+import com.metrolist.shared.constants.RemoteApiPortKey
+import com.metrolist.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
@@ -207,12 +223,17 @@ import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
+import com.metrolist.shared.constants.SkipSoundProofArtistsKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
 import com.metrolist.shared.constants.SongShareLinkKey
+import com.metrolist.shared.constants.SonosphereEnabledKey
+import com.metrolist.shared.constants.SonosphereTokenKey
+import com.metrolist.shared.constants.SonosphereUseNowPlayingKey
+import com.metrolist.shared.constants.SonosphereUsernameKey
 import com.metrolist.shared.constants.SpeedDialArtworkRefreshTimesKey
 import com.metrolist.shared.constants.SpeedDialSurprisePinnedKey
 import com.metrolist.shared.constants.SponsorBlockEnabledKey
@@ -222,6 +243,12 @@ import com.metrolist.shared.constants.SupportPromptLaunchesKey
 import com.metrolist.shared.constants.SwipeToRemoveFromQueueKey
 import com.metrolist.shared.constants.SwipeToRemoveSongKey
 import com.metrolist.shared.constants.SwipeToSongKey
+import com.metrolist.shared.constants.TealAppPasswordKey
+import com.metrolist.shared.constants.TealDidKey
+import com.metrolist.shared.constants.TealEnabledKey
+import com.metrolist.shared.constants.TealHandleKey
+import com.metrolist.shared.constants.TealPdsUrlKey
+import com.metrolist.shared.constants.TealUseNowPlayingKey
 import com.metrolist.shared.constants.TempoPitchPresetsJsonKey
 import com.metrolist.shared.constants.TokenLoginWarningDismissedKey
 import com.metrolist.shared.constants.UpdateInstallMethodKey
@@ -231,7 +258,6 @@ import com.metrolist.shared.constants.VideoViewerVisibleKey
 import com.metrolist.shared.constants.VoiceSearchEnabledKey
 import com.metrolist.shared.constants.WrappedCardDismissedYearKey
 import com.metrolist.shared.constants.WrappedCardV141ResetKey
-import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
@@ -239,6 +265,7 @@ import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
+import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -260,10 +287,10 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty0
 import kotlin.uuid.Uuid
-import com.russhwolf.settings.Settings as KmpSettings
+import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class Settings(
-    private val settings: KmpSettings,
+    private val settings: MultiplatformSettings,
 ) {
     private val settingTypes = mutableMapOf<String, SettingType>()
     private val preferenceRefreshers = mutableMapOf<String, () -> Unit>()
@@ -310,23 +337,17 @@ class Settings(
         }
     }
 
-    private var sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
-    private var sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
-    private var sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
+    private val sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
+    private val sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
+    private val sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
 
-    var sleepTimerDefaults: SleepTimerDefaults
+    val sleepTimerDefaults: SleepTimerDefaults
         get() =
-            if (sleepTimerDefaultMinutes in 1..1439) {
-                SleepTimerDefaults(sleepTimerDefaultMinutes, sleepTimerDefaultFinishCurrentSong, sleepTimerDefaultFadeOut)
-            } else {
-                SleepTimerDefaults()
-            }
-        set(value) {
-            require(value.durationMinutes in 1..1439)
-            sleepTimerDefaultMinutes = value.durationMinutes
-            sleepTimerDefaultFinishCurrentSong = value.finishCurrentSong
-            sleepTimerDefaultFadeOut = value.fadeOut
-        }
+            SleepTimerDefaults(
+                durationMinutes = sleepTimerDefaultMinutes.takeIf { it in 1..1439 } ?: SleepTimerDefaults().durationMinutes,
+                finishCurrentSong = sleepTimerDefaultFinishCurrentSong,
+                fadeOut = sleepTimerDefaultFadeOut,
+            )
 
     var autoBackupEnabled by preference(AutoBackupEnabledKey, false)
     var autoBackupFrequency by preference(AutoBackupFrequencyKey, AutoBackupFrequency.WEEKLY.name)
@@ -373,6 +394,7 @@ class Settings(
     var hideShortSongs by preference(HideShortSongsKey, false)
     var minimumSongDurationSeconds by preference(MinimumSongDurationSecondsKey, 30)
     var blockAiSlopArtists by preference(BlockAiSlopArtistsKey, true)
+    var skipSoundProofArtists by preference(SkipSoundProofArtistsKey, false)
     var aiSlopBlocklistCache by blobPreference(AiSlopBlocklistCacheKey)
     var aiSlopBlocklistUpdatedAt by preference(AiSlopBlocklistUpdatedAtKey, 0L)
     var knownUploadIdsJson by preference(KnownUploadIdsJsonKey, "")
@@ -417,6 +439,7 @@ class Settings(
     var expressiveMiniPlayerShapeMotion by preference(ExpressiveMiniPlayerShapeMotionKey, true)
 
     var miniplayerFocusMode by preference(false)
+    var pinMiniplayerOnHyprland by preference(PinMiniplayerOnHyprlandKey, false)
     var miniPlayerBackgroundStyle by preference("DEFAULT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
     var castEnabled by preference(CastEnabledKey, true)
@@ -425,7 +448,7 @@ class Settings(
     var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, true)
 
     val isPlayerCastButtonVisible: Boolean
-        get() = castEnabled && showPlayerCastButton
+        get() = (castEnabled || deviceConnectEnabled) && showPlayerCastButton
     var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
     var sliderStyle by preference(SliderStyle.DEFAULT)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
@@ -466,6 +489,7 @@ class Settings(
     var immersivePlayer by preference(false)
     var isExpanded by preference(false)
     var densityScaleFactor by preference(DensityScaleKey, 1f)
+    var androidRefreshRateMode by preference(AndroidRefreshRateModeKey, AndroidRefreshRateMode.SYSTEM)
     var enableLandscapeScaling by preference(EnableLandscapeScalingKey, false)
     var multilineSongTitles by preference(MultilineSongTitlesKey, false)
     var forceBottomNavBar by preference(ForceBottomNavBarKey, false)
@@ -512,6 +536,10 @@ class Settings(
         AndroidAutoSongPlaybackModeKey,
         AutomotiveSongPlaybackMode.QUEUE,
     )
+    var androidAutoVoiceSearchNameConflict by preference(
+        AndroidAutoVoiceSearchNameConflictKey,
+        AutomotiveVoiceSearchNameConflict.PREFER_SONG,
+    )
     var carLightsEnabled by preference(CarLightsEnabledKey, false)
     var carLightsAutoConnect by preference(CarLightsAutoConnectKey, true)
     var carLightsDeviceAddress by preference(CarLightsDeviceAddressKey, "")
@@ -523,14 +551,18 @@ class Settings(
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
+    var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
+    var playAlongsideOtherApps by preference(PlayAlongsideOtherAppsKey, false)
     var autoSkipNextOnError by preference(false)
     var seekExtraSeconds by preference(false)
     var seekDurationSeconds by preference(SeekDurationSecondsKey, 10)
+    var podcastSeekOnSkip by preference(PodcastSeekOnSkipKey, false)
     var pauseOnMute by preference(PauseOnMuteKey, false)
+    var replaceSystemPreviousWithLike by preference(ReplaceSystemPreviousWithLikeKey, false)
     var resumeOnBluetoothConnect by preference(ResumeOnBluetoothConnectKey, false)
     var stopMusicOnTaskClear by preference(true)
     var githubNTransformEnabled by preference(GitHubNTransformEnabledKey, false)
@@ -661,15 +693,15 @@ class Settings(
     var showUploadedPlaylist by preference(true)
     var showCachedPlaylist by preference(true)
 
-    var songCacheEnabled by preference(false)
+    var songCacheEnabled by preference(true)
     var maxSongCacheSize by preference(1024)
-    var cacheWholeSongWhilePlaying by preference(CacheWholeSongWhilePlayingKey, false)
     var maxImageCacheSize by preference(512)
     var audioCacheLocation by preference("INTERNAL")
     var downloadLocation by preference("INTERNAL")
     var customDownloadPath by preference("")
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
+    var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
     var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
@@ -745,6 +777,16 @@ class Settings(
     var listenBrainzEnabled by preference(false)
     var listenBrainzUseNowPlaying by preference(true)
     var listenBrainzApiUrl by preference(ListenBrainzApiUrlKey, "")
+    var sonosphereToken by preference(SonosphereTokenKey, "")
+    var sonosphereUsername by preference(SonosphereUsernameKey, "")
+    var sonosphereEnabled by preference(SonosphereEnabledKey, false)
+    var sonosphereUseNowPlaying by preference(SonosphereUseNowPlayingKey, true)
+    var tealAppPassword by preference(TealAppPasswordKey, "")
+    var tealHandle by preference(TealHandleKey, "")
+    var tealDid by preference(TealDidKey, "")
+    var tealPdsUrl by preference(TealPdsUrlKey, "")
+    var tealEnabled by preference(TealEnabledKey, false)
+    var tealUseNowPlaying by preference(TealUseNowPlayingKey, true)
     var songShareLink by preference(SongShareLinkKey, SongShareLink.YOUTUBE_MUSIC.name)
     var pendingScrobblesJson by preference("[]")
     var corruptPendingScrobblesJson by preference("")
@@ -765,6 +807,13 @@ class Settings(
     var deviceConnectDeviceName by preference("")
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
+    var deviceConnectServerPort by preference(DeviceConnectServerPortKey, 0)
+
+    var remoteApiEnabled by preference(RemoteApiEnabledKey, false)
+    var remoteApiMcpEnabled by preference(RemoteApiMcpEnabledKey, false)
+    var remoteApiAllowNetwork by preference(RemoteApiAllowNetworkKey, false)
+    var remoteApiPort by preference(RemoteApiPortKey, DEFAULT_REMOTE_API_PORT)
+    var remoteApiClients by preference(RemoteApiClientsKey, "")
 
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
@@ -785,6 +834,7 @@ class Settings(
     var playerConfigRemoteSourceUrl by preference(PlayerConfigRemoteSourceUrlKey, "")
     var playerConfigRemoteEtag by preference(PlayerConfigRemoteEtagKey, "")
     var devtoolsUnlocked by preference(DevtoolsUnlockedKey, false)
+    var metroEasterEggUnlocked by preference(MetroEasterEggUnlockedKey, false)
     var devtoolsPlaybackClient by preference(DevtoolsPlaybackClientKey, "AUTO")
     var devtoolsBenchmarkClients by preference(DevtoolsBenchmarkClientsKey, "")
     var desktopRenderBackend by preference(DesktopRenderBackendKey, "AUTO")
@@ -818,7 +868,6 @@ class Settings(
     var musicVideoPlaybackEnabled by preference(MusicVideoPlaybackEnabledKey, true)
     var musicVideoQuality by preference(MusicVideoQualityKey, MusicVideoQuality.AUTO)
     var youtubeCanvasQuality by preference(YouTubeCanvasQualityKey, MusicVideoQuality.P480)
-    var youtubeCanvasMode by preference(YouTubeCanvasModeKey, YouTubeCanvasMode.SHORT_CLIPS)
 
     var libraryViewType by preference(LibraryViewType.LIST)
     var libraryFilter by preference(
@@ -1037,6 +1086,8 @@ class Settings(
             NavItem(NavigationId.LISTEN_TOGETHER),
         ).joinToString(",") { "${it.id}:${it.visible}" },
     )
+    var desktopQueuePaneWidth by preference(DesktopQueuePaneWidthKey, 360f)
+    var desktopLyricsPaneWidth by preference(DesktopLyricsPaneWidthKey, 360f)
     var desktopWindowPosition by preference(DesktopWindowPositionKey, "")
     var desktopWindowPlacement by preference(DesktopWindowPlacementKey, "")
     var savedWidth by preference(1080)
@@ -1388,7 +1439,8 @@ class Settings(
                     .sortedBy(PortableSetting::key),
         )
 
-    internal fun getHomeSectionVisibilityMap(): Map<String, Boolean> =
+    private val sectionVisibility by derivedStateOf {
+        if (homeSectionVisibility.isBlank()) return@derivedStateOf emptyMap<String, Boolean>()
         if (homeSectionVisibility.trimStart().startsWith("{")) {
             runCatching { Json.decodeFromString<Map<String, Boolean>>(homeSectionVisibility) }.getOrDefault(emptyMap())
         } else {
@@ -1396,13 +1448,14 @@ class Settings(
                 .findAll(homeSectionVisibility)
                 .associate { it.groupValues[1] to (it.groupValues[2] == "true") }
         }
+    }
 
     fun shouldShowHomeSection(
         sectionKey: String,
         legacyTitle: String = sectionKey,
         legacyKey: String? = null,
     ): Boolean {
-        val current = getHomeSectionVisibilityMap()
+        val current = sectionVisibility
         current[sectionKey]?.let { return it }
         val legacy = legacyKey?.let(current::get) ?: current[legacyTitle] ?: return true
         homeSectionVisibility = Json.encodeToString(current + (sectionKey to legacy))
@@ -1413,7 +1466,7 @@ class Settings(
         sectionTitle: String,
         visible: Boolean,
     ) {
-        homeSectionVisibility = Json.encodeToString(getHomeSectionVisibilityMap() + (sectionTitle to visible))
+        homeSectionVisibility = Json.encodeToString(sectionVisibility + (sectionTitle to visible))
     }
 
     fun getBlockedSongIdSet(): Set<String> =
@@ -1455,6 +1508,7 @@ class Settings(
                 setOf(
                     "listenTogetherPairedRoomCode",
                     "deviceConnectPairedDevices",
+                    RemoteApiClientsKey,
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
@@ -1463,13 +1517,18 @@ class Settings(
             secureSettingsKeys +
                 setOf(
                     "lastFmSessionExpired",
+                    SkipSoundProofArtistsKey,
                     "aiSlopBlocklistCache",
                     "aiSlopBlocklistUpdatedAt",
                     SpeedDialArtworkRefreshTimesKey,
                     "customDownloadPath",
                     DownloadQueueJsonKey,
+                    AutoDownloadPlaylistAdditionsKey,
+                    KeepDownloadedPlaylistsJsonKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
+                    AudioOffloadFailedBuildKey,
+                    PlayAlongsideOtherAppsKey,
                     "knownUploadIdsJson",
                     "hasNewUploads",
                     "desktopOnboardingComplete",
@@ -1483,6 +1542,9 @@ class Settings(
                     IosCustomFontRevisionKey,
                     "deviceConnectEnabled",
                     DeviceConnectExperimentalEnabledKey,
+                    RemoteApiEnabledKey,
+                    RemoteApiMcpEnabledKey,
+                    RemoteApiAllowNetworkKey,
                     "deviceConnectDeviceId",
                     "deviceConnectLastUsedDeviceId",
                     "listenTogetherAutoJoinPairedRoom",
@@ -1492,6 +1554,7 @@ class Settings(
                     "installedNightlyDigest",
                     "lastUpdateCheckTime",
                     DevtoolsUnlockedKey,
+                    MetroEasterEggUnlockedKey,
                     DevtoolsPlaybackClientKey,
                     DevtoolsBenchmarkClientsKey,
                     DesktopRenderBackendKey,
@@ -1509,7 +1572,7 @@ class Settings(
         const val DEFAULT_FARADAY_PLAYER_CONFIG_URL =
             "https://raw.githubusercontent.com/MetrolistGroup/faraday/master/registry/player_configs.json"
 
-        private val defaultShared by lazy { Settings(defaultKmpSettings()) }
+        private val defaultShared by lazy { Settings(defaultMultiplatformSettings()) }
         private var sharedOverride: Settings? = null
 
         val shared: Settings
@@ -1544,6 +1607,8 @@ internal val retiredPortableSettingTypes =
         CanvasCacheSizeKey to SettingType.INT,
         AnimatedCoverCacheSizeKey to SettingType.INT,
         "keepScreenOn" to SettingType.BOOLEAN,
+        "sleepTimerDefaultAtTimeOfDay" to SettingType.BOOLEAN,
+        "sleepTimerDefaultTimeOfDayMinutes" to SettingType.INT,
         PromptContinuePlaybackKey to SettingType.BOOLEAN,
         "useLoginForBrowse" to SettingType.BOOLEAN,
         "enableAppleMusicArtwork" to SettingType.BOOLEAN,
@@ -1558,6 +1623,7 @@ internal val retiredPortableSettingTypes =
         "lastFmArtistAvatarsJson" to SettingType.STRING,
         "enableMusicVideos" to SettingType.BOOLEAN,
         "autoPlayMusicVideos" to SettingType.BOOLEAN,
+        "cacheWholeSongWhilePlaying" to SettingType.BOOLEAN,
         "pureBlack" to SettingType.BOOLEAN,
         "desktopSidebarExpanded" to SettingType.BOOLEAN,
         "discordRpcActivityType" to SettingType.STRING,

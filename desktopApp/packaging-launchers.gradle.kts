@@ -5,6 +5,12 @@ import java.nio.file.Files
 
 val appVersion = providers.gradleProperty("appVersion").get()
 
+// Metrolist Manager installs a portable ZIP only when this matches its own architecture.
+val windowsManifestArchitecture =
+    providers.gradleProperty("metrolist.desktop.arch").orElse(System.getProperty("os.arch")).get().lowercase().let {
+        if (it.contains("aarch64") || it.contains("arm64")) "aarch64" else "x86_64"
+    }
+
 tasks.register("createAppImageLocal") {
     group = "distribution"
     description = "Creates an AppImage using local appimagetool (downloads it if missing)."
@@ -281,6 +287,43 @@ export METROLIST_JVM_ERROR_FILE
 
 # ── Launch ───────────────────────────────────────────────────────────────────
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
+# Supervise Wayland so Java exceptions and native process failures can retry once through XWayland.
+if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
+    [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ] &&
+    { [ -n "${DISPLAY:-}" ] || [ -f "${XDG_RUNTIME_DIR:-}/x11-display" ]; }; then
+    attempt_file="$(mktemp "${TMPDIR:-/tmp}/metrolist-wayland.XXXXXX")" || exec "$DIR/Metrolist.bin" "$@"
+    export METROLIST_WAYLAND_SUPERVISOR_PID="$$"
+    export METROLIST_WAYLAND_ATTEMPT_FILE="$attempt_file"
+    trap 'rm -f -- "$attempt_file"' EXIT
+    (
+        # Reset SIGINT for the background process and its restarts. Ubuntu ships GNU env as gnuenv.
+        for env_cmd in env gnuenv; do
+            if "$env_cmd" --default-signal=INT true 2>/dev/null; then
+                exec "$env_cmd" --default-signal=INT sh -c 'exec "$@"' metrolist-launch "$DIR/Metrolist.bin" "$@"
+            fi
+        done
+        trap - INT
+        exec "$DIR/Metrolist.bin" "$@"
+    ) &
+    child=$!
+    trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 143' TERM
+    trap 'kill -TERM "$child" 2>/dev/null; wait "$child"; exit 130' INT
+    trap 'kill -HUP "$child" 2>/dev/null; wait "$child"; exit 129' HUP
+    wait "$child"
+    status=$?
+    case "$status" in 129|130|137|143) exit "$status" ;; esac
+    if [ "$status" -ne 0 ] && [ -s "$attempt_file" ]; then
+        printf '%s\n' 'Metrolist Wayland failed, retrying with XWayland' >&2
+        export METROLIST_WAYLAND_FALLBACK="${METROLIST_USE_WAYLAND-}"
+        export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
+        unset METROLIST_WAYLAND_SUPERVISOR_PID METROLIST_WAYLAND_ATTEMPT_FILE
+        rm -f -- "$attempt_file"
+        trap - EXIT TERM INT HUP
+        exec "$DIR/Metrolist.bin" "$@"
+    fi
+    exit "$status"
+fi
 exec "$DIR/Metrolist.bin" "$@"
                 """.trimIndent(),
         )
@@ -302,9 +345,11 @@ fun registerWindowsPortableArchive(
 ) {
     val manifestFile = layout.buildDirectory.file("windows-portable/$buildType/install-manifest.json")
     val manifestVersion = appVersion
+    val manifestArchitecture = windowsManifestArchitecture
     val generateManifest =
         tasks.register("generate${buildType}WindowsInstallManifest") {
             inputs.property("version", manifestVersion)
+            inputs.property("architecture", manifestArchitecture)
             outputs.file(manifestFile)
             doLast {
                 val output = manifestFile.get().asFile
@@ -315,7 +360,7 @@ fun registerWindowsPortableArchive(
                         "appId" to "com.metrolist.desktop",
                         "version" to manifestVersion,
                         "platform" to "windows",
-                        "architecture" to "x86_64",
+                        "architecture" to manifestArchitecture,
                         "launcher" to "Metrolist.exe",
                     )
                 output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n")
